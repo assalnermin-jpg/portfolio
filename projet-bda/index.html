@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réussite au bac des lycées d'Île-de-France · Projet SQL</title>
+<meta name="description" content="Projet de bases de données avancées : base MySQL de 8 tables, 61 requêtes SQL et analyse de la valeur ajoutée des lycées d'Île-de-France (2012-2025).">
+<style>
+  :root{
+    --ink:#1b2434; --muted:#5b6472; --line:#e3e6ea; --bg:#fbfaf7; --card:#ffffff;
+    --accent:#c0622b; --navy:#1d2b48; --code:#1d2b48; --codeink:#eef1f6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+  a{color:var(--accent)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  header.hero{background:var(--navy);color:#fff;padding:72px 0 56px}
+  .eyebrow{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f2b98f;margin:0 0 14px}
+  h1{font-size:clamp(30px,4.6vw,46px);line-height:1.15;margin:0 0 18px;font-weight:700}
+  .lead{font-size:19px;color:#d9dee8;max-width:720px;margin:0 0 28px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .tags li{font:500 13px/1 system-ui,sans-serif;padding:8px 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff}
+  .links{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+  .btn{font:600 14px/1 system-ui,sans-serif;padding:12px 16px;border-radius:8px;text-decoration:none;background:#fff;color:var(--navy)}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+  nav.toc{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:22px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+  nav.toc a{font:500 14px/1 system-ui,sans-serif;color:var(--muted);text-decoration:none;white-space:nowrap}
+  nav.toc a:hover{color:var(--ink)}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:28px;margin:0 0 8px}
+  .kicker{font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  blockquote{margin:18px 0;padding:18px 22px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:19px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:26px 0 8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .stat b{display:block;font-size:30px;line-height:1.1;color:var(--navy)}
+  .stat span{font:14px/1.4 system-ui,sans-serif;color:var(--muted)}
+  ol.steps{padding-left:22px}
+  ol.steps li{margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font:15px/1.45 system-ui,sans-serif;background:var(--card)}
+  th,td{text-align:left;padding:10px 12px;border:1px solid var(--line);vertical-align:top}
+  th{background:var(--navy);color:#fff;font-weight:600}
+  figure{margin:24px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  figure img{width:100%;height:auto;display:block}
+  figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin-top:10px}
+  pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:18px 20px;overflow-x:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:14px 0 22px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+  p code,li code,td code{background:#eef0f3;padding:1px 5px;border-radius:4px}
+  .cm{color:#9fb0c8}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .callout{background:#fff4ea;border:1px solid #f1d3b9;border-radius:10px;padding:16px 18px}
+  .callout b{color:var(--accent)}
+  ul.skills{columns:2;padding-left:20px}
+  footer{padding:36px 0 56px;font:14px/1.6 system-ui,sans-serif;color:var(--muted)}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr} ul.skills{columns:1} body{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Projet de bases de données avancées · M1 IES D3S CMI · Université Paris Nanterre · 2025-2026</p>
+    <h1>Réussite au bac des lycées d'Île-de-France, 2012-2025</h1>
+    <p class="lead">Du fichier brut de la DEPP à une base MySQL de 8 tables, interrogée par 61 requêtes SQL, pour mesurer ce que chaque lycée apporte réellement à ses élèves.</p>
+    <ul class="tags">
+      <li>MySQL</li><li>SQL avancé</li><li>Python</li><li>pandas</li><li>matplotlib</li><li>Modélisation relationnelle</li>
+    </ul>
+    <div class="links">
+      <a class="btn ghost" href="../index.html">← Retour au portfolio</a>
+      <a class="btn" href="Rapport_Projet_BDA.pdf">Lire le rapport (PDF)</a>
+      <a class="btn ghost" href="code/02_requetes.sql">Voir les 61 requêtes</a>
+      <a class="btn ghost" href="code/03_analyse_python.py">Script Python</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <div class="wrap">
+    <a href="#question">Question</a>
+    <a href="#donnees">Données</a>
+    <a href="#modele">Modèle</a>
+    <a href="#requetes">Requêtes</a>
+    <a href="#optimisation">Optimisation</a>
+    <a href="#resultats">Résultats</a>
+    <a href="#competences">Compétences</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="question">
+  <div class="wrap">
+    <p class="kicker">La question</p>
+    <h2>Les écarts de réussite reflètent-ils les lycées, ou leurs élèves ?</h2>
+    <blockquote>Dans quelle mesure la localisation géographique, le secteur et la voie du baccalauréat sont-ils associés aux différences de performances des lycées d'Île-de-France entre 2012 et 2025, au regard des résultats attendus ?</blockquote>
+    <p>Pour chaque lycée, la DEPP publie un <strong>taux de réussite réel</strong> et un <strong>taux attendu</strong>, calculé à partir du profil des élèves (âge, résultats au brevet, milieu social). L'écart entre les deux est la <strong>valeur ajoutée</strong> : un lycée à +2 fait mieux que prévu, un lycée à −2 moins bien.</p>
+    <p class="muted">Quatre axes d'étude : la voie (générale ou technologique), la géographie (8 départements), les lycées en difficulté et la valeur ajoutée.</p>
+  </div>
+</section>
+
+<section id="donnees">
+  <div class="wrap">
+    <p class="kicker">Données et préparation</p>
+    <h2>Un fichier national de 88 colonnes, réduit et normalisé</h2>
+    <div class="stats">
+      <div class="stat"><b>527</b><span>lycées</span></div>
+      <div class="stat"><b>6 513</b><span>résultats annuels</span></div>
+      <div class="stat"><b>19 474</b><span>résultats par série</span></div>
+      <div class="stat"><b>14</b><span>sessions, de 2012 à 2025</span></div>
+    </div>
+    <p>Source : <a href="https://www.data.gouv.fr/datasets/6707515c84dfa4012c3ecd45">indicateurs de valeur ajoutée des lycées GT, DEPP, data.gouv.fr</a>.</p>
+    <ol class="steps">
+      <li>Lecture du CSV en texte, pour conserver les zéros des codes UAI et INSEE.</li>
+      <li>Filtrage sur l'Île-de-France, toutes sessions conservées.</li>
+      <li>Découpage en 8 tables et « unpivot » des 55 colonnes de séries en lignes.</li>
+      <li>Génération des <code>INSERT</code>, chargement dans MySQL, puis contrôle valeur par valeur contre le CSV.</li>
+    </ol>
+    <div class="callout"><b>Défaut trouvé dans la source :</b> les lettres « ND » avaient disparu de tout le fichier (« COORCET » pour CONDORCET, « BOOUFLE » pour BONDOUFLE). 22 requêtes <code>UPDATE</code> ont corrigé 37 noms.</div>
+  </div>
+</section>
+
+<section id="modele">
+  <div class="wrap">
+    <p class="kicker">Modèle relationnel</p>
+    <h2>8 tables, 7 clés étrangères</h2>
+    <figure>
+      <img src="images/schema_base_ival_idf.png" alt="Schéma relationnel : academie, departement, commune, lycee, resultat, type_bac, serie et resultat_serie, reliées par 7 clés étrangères">
+      <figcaption>La géographie forme une chaîne académie → département → commune ; la table <code>resultat</code> est identifiée par le couple (lycée, année).</figcaption>
+    </figure>
+    <table>
+      <tr><th>Choix</th><th>Pourquoi</th></tr>
+      <tr><td>Commune rattachée au résultat, pas au lycée</td><td>5 lycées ont changé de commune entre 2012 et 2025.</td></tr>
+      <tr><td>Deux colonnes redondantes supprimées de <code>lycee</code></td><td>Elles se déduisaient des autres tables et contenaient des écritures incohérentes.</td></tr>
+      <tr><td>Contraintes <code>CHECK</code></td><td>Taux obligatoirement entre 0 et 100, secteur limité à deux valeurs.</td></tr>
+      <tr><td><code>ON DELETE CASCADE</code></td><td>Supprimer un lycée supprime ses résultats : pas de lignes orphelines.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="requetes">
+  <div class="wrap">
+    <p class="kicker">Requêtes</p>
+    <h2>61 requêtes numérotées et commentées</h2>
+    <p>Jointures, sous-requêtes, agrégations, <code>UNION</code> / <code>INTERSECT</code> / <code>EXCEPT</code>, division relationnelle, vue, CTE, fonctions de fenêtrage (<code>RANK</code>, <code>DENSE_RANK</code>, <code>LAG</code>), transaction avec <code>ROLLBACK</code>, gestion des utilisateurs et des droits.</p>
+    <p><strong>Exemple : classer les départements selon le taux réel puis selon la valeur ajoutée</strong> (CTE + <code>RANK</code>).</p>
+<pre><span class="cm">-- C1. Taux réel, taux attendu et valeur ajoutée par département, 2022-2025</span>
+WITH dep AS (
+  SELECT nom_departement,
+         ROUND(AVG(taux_reussite), 1) AS taux_reel,
+         ROUND(AVG(taux_attendu), 1)  AS taux_attendu,
+         ROUND(AVG(va_reussite), 2)   AS valeur_ajoutee
+  FROM v_resultat_detaille
+  WHERE annee BETWEEN 2022 AND 2025 AND va_reussite IS NOT NULL
+  GROUP BY nom_departement
+)
+SELECT nom_departement, taux_reel, taux_attendu, valeur_ajoutee,
+       RANK() OVER (ORDER BY taux_reel DESC)      AS rang_taux_reel,
+       RANK() OVER (ORDER BY valeur_ajoutee DESC) AS rang_valeur_ajoutee
+FROM dep
+ORDER BY rang_valeur_ajoutee;</pre>
+    <p class="muted">Résultat : la Seine-Saint-Denis est 7e sur 8 en taux réel, mais 1re en valeur ajoutée.</p>
+  </div>
+</section>
+
+<section id="optimisation">
+  <div class="wrap">
+    <p class="kicker">Optimisation</p>
+    <h2>Mesurer le coût avec EXPLAIN, puis le réduire</h2>
+    <p>La clé primaire de <code>resultat</code> est <code>(uai, annee)</code> : l'année n'étant que la 2e colonne, un filtre sur l'année lisait toutes les sessions. L'index reprend, dans l'ordre, la colonne du <code>WHERE</code>, celle de la jointure, puis la colonne moyennée.</p>
+<pre><span class="cm">-- Index couvrant pour les requêtes filtrées par année</span>
+CREATE INDEX idx_resultat_annee ON resultat (annee, code_commune, taux_reussite);
+ANALYZE TABLE resultat;</pre>
+    <div class="grid2">
+      <div class="stat"><b>≈ 13</b><span>lignes lues par commune avant l'index</span></div>
+      <div class="stat"><b>≈ 1</b><span>ligne lue par commune après (<em>Using index</em>)</span></div>
+    </div>
+    <p style="margin-top:14px">Une sous-requête corrélée (<em>DEPENDENT SUBQUERY</em>) a aussi été réécrite en CTE, calculée une seule fois (<em>DERIVED</em>).</p>
+  </div>
+</section>
+
+<section id="resultats">
+  <div class="wrap">
+    <p class="kicker">Résultats</p>
+    <h2>Rapportés à l'attendu, les classements changent</h2>
+
+    <figure>
+      <img src="images/fig1_reussite_par_voie.png" alt="Taux de réussite au bac par voie, 2012-2025, sessions Covid grisées">
+      <figcaption><strong>Voie.</strong> Depuis la réforme du bac, la voie générale réussit à 95,6 % contre 88,8 % pour la voie technologique, et l'écart de mentions atteint 28 points. Zone grisée : sessions Covid 2020-2021, mises à part.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/fig2_reel_attendu_departement.png" alt="Taux de réussite réel et attendu par département, 2022-2025">
+      <figcaption><strong>Géographie.</strong> En Seine-Saint-Denis, le taux réel (91,3 %) dépasse l'attendu (89,5 %) : +1,8 point de valeur ajoutée. La Seine-et-Marne fait l'inverse (93,3 % pour 95,4 % attendus).</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/fig3_valeur_ajoutee_secteur.png" alt="Histogramme de la valeur ajoutée, public et privé sous contrat, 2022-2025">
+      <figcaption><strong>Secteur.</strong> Le privé réussit à 99,1 % contre 92,2 % pour le public, mais l'écart de valeur ajoutée n'est que de 1,6 point (+0,77 contre −0,83).</figcaption>
+    </figure>
+
+    <div class="callout"><b>Conclusion.</b> La voie, le secteur et la localisation sont associés à de forts écarts de réussite brute, mais ces écarts reflètent surtout le profil des élèves. Une fois comparés à l'attendu, la Seine-Saint-Denis fait mieux que prévu et l'avantage du privé devient faible ; l'écart entre les voies reste le facteur le plus marqué.</div>
+    <p class="muted" style="margin-top:14px">Limites : sessions Covid en contrôle continu, réforme de 2021, mentions publiées depuis 2017 seulement ; les requêtes montrent des associations, pas des causes.</p>
+  </div>
+</section>
+
+<section id="competences">
+  <div class="wrap">
+    <p class="kicker">Ce que ce projet démontre</p>
+    <h2>Compétences</h2>
+    <ul class="skills">
+      <li>Modélisation et normalisation d'une base relationnelle</li>
+      <li>Création de schéma MySQL avec contraintes d'intégrité</li>
+      <li>Préparation et contrôle qualité de données avec pandas</li>
+      <li>SQL avancé : CTE, fenêtrage, vues, opérateurs ensemblistes</li>
+      <li>Transactions, utilisateurs et droits d'accès</li>
+      <li>Optimisation de requêtes avec EXPLAIN et index</li>
+      <li>Intégration SQL et Python, visualisation avec matplotlib</li>
+      <li>Interprétation d'indicateurs statistiques publics</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Projet réalisé en groupe par Nermin Assal, Fatima Saadna et Imene Ben El Khaznadji, M1 IES D3S CMI, Université Paris Nanterre, 2025-2026. Un assistant d'IA a servi d'aide pour la conception du schéma et la correction des requêtes ; tout a été exécuté et vérifié dans MySQL.</p>
+    <p>Fichiers : <a href="code/01_creation_base_idf.sql">création de la base</a> · <a href="code/02_requetes.sql">requêtes</a> · <a href="code/03_analyse_python.py">analyse Python</a> · <a href="Rapport_Projet_BDA.pdf">rapport</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
